@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class JunctionDetectorFactory
+public class JunctionDetectorLocator
 {
-    JunctionDetectorFactory() { }
+    JunctionDetectorLocator() { }
 
-    static JunctionDetectorFactory instance;
-    public static JunctionDetectorFactory Instance { get
+    static JunctionDetectorLocator instance;
+    public static JunctionDetectorLocator Instance { get
         {
             if (instance == null)
             {
-                instance = new JunctionDetectorFactory();
+                instance = new JunctionDetectorLocator();
             }
             return instance;
         }
