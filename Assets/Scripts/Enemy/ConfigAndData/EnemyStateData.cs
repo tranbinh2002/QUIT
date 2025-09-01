@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using static UnityEngine.Rendering.STP;
 
 public interface IPlayerDetectable
 {
@@ -11,7 +13,17 @@ public interface IDirectionCalculable
     Vector3 GetDirection(Vector3 target, Vector3 start);
 }
 
-public interface IPatrolData : IPlayerDetectable, IDirectionCalculable
+public interface IMotionUpdatable
+{
+    void UpdateCurrentMotion(ref Vector3 currentDirection, ref Vector3 currentVelocity, float speed, Vector3 currentPosition, Vector3 target);
+}
+
+public interface IKeepWatch
+{
+    bool CompleteRouteSegment(CharacterController motor, Vector3 motion, Vector3 moveDirection, float raycastLength, Vector3 moveTarget, Action onPlayerDetect);
+}
+
+public interface IPatrolData : IPlayerDetectable, IMotionUpdatable, IKeepWatch
 {
     Vector3[] patrolRoute { get; }
     int currentPositionIndex { get; set; }
@@ -23,7 +35,7 @@ public interface IChaseData : IPlayerDetectable, IDirectionCalculable
     List<Collider> trackChaseRoute { get; }
 }
 
-public interface IBackData : IPlayerDetectable, IDirectionCalculable
+public interface IBackData : IPlayerDetectable, IMotionUpdatable, IKeepWatch
 {
     List<Collider> backRoute { get; }
 }
@@ -72,6 +84,26 @@ public class EnemyStateData : IPatrolData, IChaseData, IBackData
             }
         }
         return false;
+    }
+
+    public void UpdateCurrentMotion(ref Vector3 currentDirection, ref Vector3 currentVelocity, float speed, Vector3 currentPosition, Vector3 target)
+    {
+        currentDirection = GetDirection(target, currentPosition);
+        currentVelocity = speed * currentDirection;
+    }
+
+    public bool CompleteRouteSegment(CharacterController motor, Vector3 motion, Vector3 moveDirection, float raycastLength, Vector3 moveTarget, Action onPlayerDetect)
+    {
+        motor.SimpleMove(motion);
+
+        if (PlayerIsInSight(motor.transform.position, moveDirection, raycastLength, out bool _))
+        {
+            onPlayerDetect.Invoke();
+        }
+
+        Vector3 newDir = GetDirection(moveTarget, motor.transform.position);
+
+        return Vector3.Dot(newDir, moveDirection) <= 0;
     }
 
     void TakePointsOnRoute(GameObject route)

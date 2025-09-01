@@ -1,10 +1,13 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public class EnemyBackState : EnemyState
 {
     IBackData data;
+    Action changeState;
     public EnemyBackState(EnemyStateController stateController, CharacterController enemyMotor, EnemyConfig config) : base(stateController, enemyMotor, config)
     {
+        changeState = () => stateController.ChangeState(EnemyStateName.Chase);
     }
 
     public override void SetData<T>(T data)
@@ -12,31 +15,20 @@ public class EnemyBackState : EnemyState
         this.data = data as IBackData;
     }
 
+    Vector3 currentDirection;
+    Vector3 currentVelocity;
     public override void Enter()
     {
-        
+        data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.backRoute[data.backRoute.Count - 1].transform.position);
     }
 
     public override void Execute()
     {
-        Vector3 direction = CurrentDirection();
-        motor.SimpleMove(config.moveSpeed * direction);
-
-        if (data.PlayerIsInSight(motor.transform.position, direction, config.junctionDetectDistance, out bool reachJunction))
-        {
-            stateController.ChangeState(EnemyStateName.Chase);
-        }
-
-        Vector3 newDir = CurrentDirection();
-        if (Vector3.Dot(direction, newDir) <= 0)
+        if (data.CompleteRouteSegment(motor, currentVelocity, currentDirection, config.junctionDetectDistance,
+            data.backRoute[data.backRoute.Count - 1].transform.position, changeState))
         {
             UpdateBackProgress();
         }
-    }
-
-    Vector3 CurrentDirection()
-    {
-        return data.GetDirection(data.backRoute[data.backRoute.Count - 1].transform.position, motor.transform.position);
     }
 
     void UpdateBackProgress()
@@ -46,6 +38,7 @@ public class EnemyBackState : EnemyState
         {
             stateController.ChangeState(EnemyStateName.Patrol);
         }
+        data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.backRoute[data.backRoute.Count - 1].transform.position);
     }
 
     public override void Exit()

@@ -1,10 +1,13 @@
+using System;
 using UnityEngine;
 
 public class EnemyPatrolState : EnemyState
 {
     IPatrolData data;
+    Action changeState;
     public EnemyPatrolState(EnemyStateController stateController, CharacterController enemyMotor, EnemyConfig config) : base(stateController, enemyMotor, config)
     {
+        changeState = () => stateController.ChangeState(EnemyStateName.Chase);
     }
 
     public override void SetData<T>(T data)
@@ -16,33 +19,16 @@ public class EnemyPatrolState : EnemyState
     Vector3 currentVelocity;
     public override void Enter()
     {
-        UpdateCurrentVelocity();
-    }
-
-    void UpdateCurrentVelocity()
-    {
-        currentDirection = CurrentDirection();
-        currentVelocity = config.moveSpeed * currentDirection;
-    }
-    Vector3 CurrentDirection()
-    {
-        return data.GetDirection(data.patrolRoute[data.currentPositionIndex], motor.transform.position);
+        data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.patrolRoute[data.currentPositionIndex]);
     }
 
     public override void Execute()
     {
-        motor.SimpleMove(currentVelocity);
-
-        if (data.PlayerIsInSight(motor.transform.position, currentDirection, config.junctionDetectDistance, out bool reachJunction))
-        {
-            stateController.ChangeState(EnemyStateName.Chase);
-        }
-
-        Vector3 newDir = CurrentDirection();
-        if (Vector3.Dot(newDir, currentDirection) <= 0)
+        if (data.CompleteRouteSegment(motor, currentVelocity, currentDirection, config.junctionDetectDistance,
+            data.patrolRoute[data.currentPositionIndex], changeState))
         {
             SetNextPositionIndex();
-            UpdateCurrentVelocity();
+            data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.patrolRoute[data.currentPositionIndex]);
         }
 
     }
