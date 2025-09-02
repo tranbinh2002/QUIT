@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public struct JunctionData
+public class JunctionData
 {
     public Collider containPlayerJunction;
 }

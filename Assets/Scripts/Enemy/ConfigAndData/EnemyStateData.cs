@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.Rendering.STP;
 
 public interface IPlayerDetectable
 {
-    bool PlayerIsInSight(Vector3 origin, Vector3 direction, float maxDistance, out bool reachJunction);
+    bool PlayerIsInSight(Vector3 origin, Vector3 direction, float maxDistance, Action onLoseSightOfPlayer = null);
 }
 
 public interface IDirectionCalculable
@@ -72,15 +71,17 @@ public class EnemyStateData : IPatrolData, IChaseData, IBackData
         return result;
     }
 
-    public bool PlayerIsInSight(Vector3 origin, Vector3 direction, float maxDistance, out bool reachJunction)
+    public bool PlayerIsInSight(Vector3 origin, Vector3 direction, float maxDistance, Action onLoseSightOfPlayer = null)
     {
-        reachJunction = false;
         if (Physics.Raycast(origin, direction, out RaycastHit hit, maxDistance, junctionMask, QueryTriggerInteraction.Collide))
         {
-            reachJunction = true;
             if (JunctionDetectorLocator.Instance.GetJunctionDetector(hit.collider).PlayerIsInSight())
             {
                 return true;
+            }
+            else
+            {
+                onLoseSightOfPlayer?.Invoke();
             }
         }
         return false;
@@ -96,7 +97,7 @@ public class EnemyStateData : IPatrolData, IChaseData, IBackData
     {
         motor.SimpleMove(motion);
 
-        if (PlayerIsInSight(motor.transform.position, moveDirection, raycastLength, out bool _))
+        if (PlayerIsInSight(motor.transform.position, moveDirection, raycastLength))
         {
             onPlayerDetect.Invoke();
         }

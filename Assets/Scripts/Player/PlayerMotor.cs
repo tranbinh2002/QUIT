@@ -75,4 +75,9 @@ public class PlayerMotor : MonoBehaviour, IHaveMoveDirection
             isJumping = true;
         }
     }
+
+    void OnDrawGizmos()
+    {
+        Debug.DrawRay(transform.position, currentMoveDirection.normalized, Color.red);
+    }
 }

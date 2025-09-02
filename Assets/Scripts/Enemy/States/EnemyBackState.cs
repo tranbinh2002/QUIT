@@ -4,10 +4,10 @@ using UnityEngine;
 public class EnemyBackState : EnemyState
 {
     IBackData data;
-    Action changeState;
+    Action changeToChaseState;
     public EnemyBackState(EnemyStateController stateController, CharacterController enemyMotor, EnemyConfig config) : base(stateController, enemyMotor, config)
     {
-        changeState = () => stateController.ChangeState(EnemyStateName.Chase);
+        changeToChaseState = () => stateController.ChangeState(EnemyStateName.Chase);
     }
 
     public override void SetData<T>(T data)
@@ -19,13 +19,19 @@ public class EnemyBackState : EnemyState
     Vector3 currentVelocity;
     public override void Enter()
     {
+        Debug.Log("BACK ENTER");
+        UpdateCurrentMotion();
+    }
+
+    void UpdateCurrentMotion()
+    {
         data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.backRoute[data.backRoute.Count - 1].transform.position);
     }
 
     public override void Execute()
     {
         if (data.CompleteRouteSegment(motor, currentVelocity, currentDirection, config.junctionDetectDistance,
-            data.backRoute[data.backRoute.Count - 1].transform.position, changeState))
+            data.backRoute[data.backRoute.Count - 1].transform.position, changeToChaseState))
         {
             UpdateBackProgress();
         }
@@ -38,11 +44,11 @@ public class EnemyBackState : EnemyState
         {
             stateController.ChangeState(EnemyStateName.Patrol);
         }
-        data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.backRoute[data.backRoute.Count - 1].transform.position);
+        UpdateCurrentMotion();
     }
 
     public override void Exit()
     {
-
+        Debug.Log("BACK EXIT");
     }
 }

@@ -701,7 +701,7 @@ GameObject:
   - component: {fileID: 77396951}
   - component: {fileID: 77396952}
   - component: {fileID: 77396953}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2854,7 +2854,7 @@ GameObject:
   - component: {fileID: 283890594}
   - component: {fileID: 283890595}
   - component: {fileID: 283890596}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3254,7 +3254,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!81 &330585544
 AudioListener:
   m_ObjectHideFlags: 0
@@ -5771,7 +5771,7 @@ GameObject:
   - component: {fileID: 565387898}
   - component: {fileID: 565387899}
   - component: {fileID: 565387900}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8237,7 +8237,7 @@ GameObject:
   - component: {fileID: 877090136}
   - component: {fileID: 877090137}
   - component: {fileID: 877090138}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9695,7 +9695,7 @@ GameObject:
   - component: {fileID: 1006941894}
   - component: {fileID: 1006941895}
   - component: {fileID: 1006941896}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14616,7 +14616,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1742896246}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Junction
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14656,7 +14656,7 @@ GameObject:
   - component: {fileID: 1746817945}
   - component: {fileID: 1746817946}
   - component: {fileID: 1746817947}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15858,7 +15858,7 @@ GameObject:
   - component: {fileID: 1905827699}
   - component: {fileID: 1905827700}
   - component: {fileID: 1905827701}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: New Game Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -4,10 +4,10 @@ using UnityEngine;
 public class EnemyPatrolState : EnemyState
 {
     IPatrolData data;
-    Action changeState;
+    Action changeToChaseState;
     public EnemyPatrolState(EnemyStateController stateController, CharacterController enemyMotor, EnemyConfig config) : base(stateController, enemyMotor, config)
     {
-        changeState = () => stateController.ChangeState(EnemyStateName.Chase);
+        changeToChaseState = () => stateController.ChangeState(EnemyStateName.Chase);
     }
 
     public override void SetData<T>(T data)
@@ -19,16 +19,22 @@ public class EnemyPatrolState : EnemyState
     Vector3 currentVelocity;
     public override void Enter()
     {
+        Debug.Log("PATROL ENTER");
+        UpdateCurrentMotion();
+    }
+
+    void UpdateCurrentMotion()
+    {
         data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.patrolRoute[data.currentPositionIndex]);
     }
 
     public override void Execute()
     {
         if (data.CompleteRouteSegment(motor, currentVelocity, currentDirection, config.junctionDetectDistance,
-            data.patrolRoute[data.currentPositionIndex], changeState))
+            data.patrolRoute[data.currentPositionIndex], changeToChaseState))
         {
             SetNextPositionIndex();
-            data.UpdateCurrentMotion(ref currentDirection, ref currentVelocity, config.moveSpeed, motor.transform.position, data.patrolRoute[data.currentPositionIndex]);
+            UpdateCurrentMotion();
         }
 
     }
@@ -57,6 +63,6 @@ public class EnemyPatrolState : EnemyState
 
     public override void Exit()
     {
-
+        Debug.Log("PATROL EXIT");
     }
 }
